@@ -1,0 +1,12 @@
+.git
+.env*
+.next
+.vercel
+.zcode-site
+.zscripts
+db
+download
+examples
+node_modules
+tests
+workspace-*
