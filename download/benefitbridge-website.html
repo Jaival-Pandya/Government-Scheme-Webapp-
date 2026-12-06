@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BenefitBridge — Government schemes, matched to you</title>
+<meta name="description" content="BenefitBridge matches you to the government schemes you deserve. Answer a few questions and see your eligibility for 20+ central and state schemes.">
+<style>
+  :root{
+    --navy:#0d1f45; --navy2:#12295c; --ink:#1b2437; --muted:#5b6577;
+    --amber:#f59e0b; --amber-d:#d97706; --green:#0e9f6e; --saffron:#f97316;
+    --bg:#f7f8fc; --card:#ffffff; --line:#e5e8f0;
+    --radius:16px; --shadow:0 10px 30px rgba(13,31,69,.08);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+  img,svg{max-width:100%;height:auto}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+  .tricolor{height:4px;background:linear-gradient(90deg,#ff9933 33%,#ffffff 33% 66%,#138808 66%)}
+
+  /* Nav */
+  header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;color:var(--navy)}
+  .logo-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--navy),#2b4a9c);display:grid;place-items:center;color:#fff;flex:none}
+  nav.links{display:flex;gap:26px;font-size:.95rem;font-weight:500;color:var(--muted)}
+  nav.links a:hover{color:var(--navy)}
+  .btn{display:inline-block;padding:11px 22px;border-radius:12px;font-weight:700;font-size:.95rem;border:none;cursor:pointer;transition:transform .15s,box-shadow .15s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-amber{background:var(--amber);color:#3a2200;box-shadow:0 6px 18px rgba(245,158,11,.4)}
+  .btn-amber:hover{background:var(--amber-d)}
+  .btn-ghost{background:transparent;color:var(--navy);border:2px solid var(--navy)}
+  .btn-white{background:#fff;color:var(--navy);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  .hamburger{display:none;background:none;border:none;cursor:pointer;padding:8px}
+  .hamburger span{display:block;width:22px;height:2.5px;background:var(--navy);margin:5px 0;border-radius:2px}
+  #mobileMenu{display:none;flex-direction:column;gap:4px;padding:10px 0 16px;border-top:1px solid var(--line);font-weight:500}
+  #mobileMenu a{padding:10px 4px;color:var(--muted)}
+  #mobileMenu.open{display:flex}
+
+  /* Hero */
+  .hero{background:radial-gradient(1100px 500px at 80% -10%,#2b4a9c 0%,var(--navy2) 45%,var(--navy) 100%);color:#fff;padding:clamp(48px,9vw,96px) 0 clamp(56px,8vw,88px)}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(28px,5vw,56px);align-items:center}
+  .kicker{display:inline-flex;align-items:center;gap:8px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.45);color:#fbbf24;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:7px 14px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:clamp(1.9rem,4.6vw,3.4rem);line-height:1.15;font-weight:800;letter-spacing:-.02em}
+  h1 em{font-style:normal;color:var(--amber)}
+  .hero p.lead{margin:20px 0 30px;font-size:clamp(1rem,1.6vw,1.15rem);color:#c6d2ee;max-width:34rem}
+  .hero-ctas{display:flex;gap:14px;flex-wrap:wrap}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:clamp(30px,5vw,46px);max-width:32rem}
+  .stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:14px 10px;text-align:center}
+  .stat b{display:block;font-size:clamp(1.3rem,2.4vw,1.7rem);color:#fff}
+  .stat span{font-size:.78rem;color:#aebdde}
+
+  /* Mock match card */
+  .mock{background:#fff;color:var(--ink);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.35);padding:20px;max-width:420px;justify-self:end;width:100%}
+  .mock-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .mock-head .who{display:flex;align-items:center;gap:10px;font-weight:700}
+  .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#0e9f6e,#34d399);display:grid;place-items:center;color:#fff;font-weight:800}
+  .mock-head small{display:block;color:var(--muted);font-weight:400;font-size:.75rem}
+  .pill{font-size:.72rem;font-weight:700;background:#ecfdf5;color:#065f46;padding:4px 10px;border-radius:999px}
+  .match{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+  .match-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+  .match-top b{font-size:.95rem}
+  .score{font-size:.8rem;font-weight:800;color:var(--green);white-space:nowrap}
+  .bar{height:8px;background:#eef1f7;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#34d399,#0e9f6e)}
+  .match p{font-size:.82rem;color:var(--muted);margin-top:8px}
+  .match:nth-child(3) .bar i{width:72%}
+  .match:nth-child(4) .bar i{width:64%}
+  .mock-note{font-size:.72rem;color:var(--muted);text-align:center;margin-top:10px}
+
+  /* Sections */
+  section{padding:clamp(52px,8vw,88px) 0}
+  .sec-kicker{color:var(--amber-d);font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:.78rem}
+  h2{font-size:clamp(1.5rem,3.4vw,2.3rem);color:var(--navy);letter-spacing:-.01em;margin:8px 0 14px;line-height:1.2}
+  .sec-lead{color:var(--muted);max-width:44rem;font-size:1.02rem}
+
+  /* Steps */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:38px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
+  .step-n{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--amber),var(--saffron));color:#fff;font-weight:800;display:grid;place-items:center;font-size:1.1rem;margin-bottom:16px}
+  .step h3{color:var(--navy);font-size:1.08rem;margin-bottom:8px}
+  .step p{font-size:.92rem;color:var(--muted)}
+
+  /* Scheme explorer */
+  .tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:28px 0 6px}
+  .search{flex:1;min-width:220px;position:relative}
+  .search input{width:100%;padding:12px 16px 12px 42px;border:1.5px solid var(--line);border-radius:12px;font-size:.95rem;background:#fff;color:var(--ink);outline:none;transition:border-color .15s}
+  .search input:focus{border-color:var(--amber)}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{padding:8px 15px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:.83rem;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s}
+  .chip:hover{border-color:var(--amber);color:var(--navy)}
+  .chip.active{background:var(--navy);border-color:var(--navy);color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px;margin-top:22px}
+  .scheme{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;transition:transform .18s,box-shadow .18s}
+  .scheme:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(13,31,69,.14)}
+  .scheme-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .scheme h3{font-size:1.02rem;color:var(--navy);line-height:1.3}
+  .cat-dot{width:10px;height:10px;border-radius:50%;flex:none;margin-top:6px}
+  .scheme .dept{font-size:.78rem;color:var(--muted)}
+  .scheme .benefit{font-size:.9rem;color:var(--ink);background:#f4f7ff;border-left:3px solid var(--amber);border-radius:0 10px 10px 0;padding:10px 12px;margin-top:2px}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+  .tag{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;background:#eef1f7;color:var(--muted);padding:4px 9px;border-radius:6px}
+  .no-results{display:none;text-align:center;color:var(--muted);padding:36px 0;font-size:.95rem}
+
+  /* Features */
+  .features{background:var(--navy);color:#fff}
+  .features .sec-kicker{color:var(--amber)}
+  .features h2{color:#fff}
+  .features .sec-lead{color:#c6d2ee}
+  .feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px;margin-top:38px}
+  .feat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:var(--radius);padding:24px}
+  .feat-ico{width:44px;height:44px;border-radius:12px;background:rgba(245,158,11,.18);display:grid;place-items:center;color:var(--amber);margin-bottom:14px}
+  .feat h3{font-size:1.02rem;margin-bottom:8px}
+  .feat p{font-size:.9rem;color:#b9c6e4}
+
+  /* Demo band */
+  .demo{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(28px,5vw,52px);align-items:center}
+  .demo-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px}
+  .demo-card h3{color:var(--navy);margin-bottom:6px;font-size:1.05rem}
+  .cred{display:flex;justify-content:space-between;gap:10px;font-size:.88rem;padding:12px 0;border-bottom:1px dashed var(--line)}
+  .cred:last-of-type{border-bottom:none}
+  .cred code{background:#eef1f7;padding:3px 9px;border-radius:7px;font-size:.85rem;color:var(--navy);font-family:ui-monospace,Menlo,Consolas,monospace}
+
+  /* FAQ */
+  .faq{max-width:760px}
+  details{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+  summary{padding:17px 20px;font-weight:700;color:var(--navy);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:.97rem}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-size:1.3rem;color:var(--amber-d);transition:transform .2s;flex:none}
+  details[open] summary::after{transform:rotate(45deg)}
+  details p{padding:0 20px 18px;color:var(--muted);font-size:.92rem}
+
+  /* Footer */
+  footer{background:#081531;color:#8f9dc0;padding:44px 0 32px;font-size:.88rem}
+  .foot{display:flex;justify-content:space-between;gap:26px;flex-wrap:wrap;align-items:flex-start}
+  .foot .logo{color:#fff}
+  .foot-links{display:flex;gap:22px;flex-wrap:wrap}
+  .foot a:hover{color:#fff}
+  .foot-note{border-top:1px solid rgba(255,255,255,.12);margin-top:28px;padding-top:20px;font-size:.78rem;line-height:1.7;color:#6f7da3}
+
+  /* Reveal animation */
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  @media (max-width:900px){
+    .hero-grid,.demo{grid-template-columns:1fr}
+    .mock{justify-self:start;margin:0 auto}
+    .steps{grid-template-columns:1fr}
+    nav.links,.nav .btn-amber{display:none}
+    .hamburger{display:block}
+  }
+  @media (max-width:640px){
+    .stats{grid-template-columns:repeat(3,1fr)}
+    .stat span{font-size:.68rem}
+  }
+</style>
+</head>
+<body>
+<div class="tricolor"></div>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#top" aria-label="BenefitBridge home">
+      <span class="logo-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 20V9l6-5 6 5v11"/><path d="M2 13h4M18 13h4M9 20v-4h6v4"/></svg>
+      </span>
+      BenefitBridge
+    </a>
+    <nav class="links">
+      <a href="#how">How it works</a>
+      <a href="#schemes">Schemes</a>
+      <a href="#features">Features</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-amber" href="#demo">Try the demo</a>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="wrap"><div id="mobileMenu">
+    <a href="#how">How it works</a>
+    <a href="#schemes">Schemes</a>
+    <a href="#features">Features</a>
+    <a href="#faq">FAQ</a>
+    <a href="#demo" style="color:var(--amber-d);font-weight:700">Try the demo →</a>
+  </div></div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero" style="padding-top:clamp(48px,9vw,96px)">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="kicker">● 20+ central &amp; state schemes · one profile</span>
+        <h1>Every scheme you deserve, <em>found in one place.</em></h1>
+        <p class="lead">BenefitBridge asks you a few simple questions — your age, occupation, state and family — then matches you against every scheme you are eligible for, with the documents you need to apply.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-amber" href="#demo">See your matches</a>
+          <a class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.5)" href="#how">How it works</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>20+</b><span>schemes catalogued</span></div>
+          <div class="stat"><b>9</b><span>life categories</span></div>
+          <div class="stat"><b>60&nbsp;sec</b><span>to build a profile</span></div>
+        </div>
+      </div>
+      <div class="mock" aria-label="Example of a BenefitBridge match result">
+        <div class="mock-head">
+          <div class="who">
+            <span class="avatar" aria-hidden="true">RS</span>
+            <span>Ramesh S.<small>Farmer · 46 · Madhya Pradesh</small></span>
+          </div>
+          <span class="pill">● Live demo profile</span>
+        </div>
+        <div class="match">
+          <div class="match-top"><b>PM-KISAN Samman Nidhi</b><span class="score">86% match</span></div>
+          <div class="bar"><i style="width:86%"></i></div>
+          <p>₹6,000/year in 3 instalments of ₹2,000, paid directly to your bank account.</p>
+        </div>
+        <div class="match">
+          <div class="match-top"><b>PM Fasal Bima Yojana</b><span class="score">72% match</span></div>
+          <div class="bar"><i></i></div>
+          <p>You pay only a 2% premium; the rest is government subsidised.</p>
+        </div>
+        <div class="match">
+          <div class="match-top"><b>PM-KUSUM Solar Pump</b><span class="score">64% match</span></div>
+          <div class="bar"><i></i></div>
+          <p>60% subsidy on a solar pump + 30% arranged as a bank loan.</p>
+        </div>
+        <p class="mock-note">Simulated result from the demo profile</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="wrap">
+      <div class="reveal">
+        <span class="sec-kicker">How it works</span>
+        <h2>Three steps between you and your entitlements</h2>
+        <p class="sec-lead">Most people miss out on benefits simply because they never hear about them. BenefitBridge turns a maze of ministry portals into one short questionnaire.</p>
+      </div>
+      <div class="steps">
+        <div class="step reveal">
+          <div class="step-n">1</div>
+          <h3>Answer a few questions</h3>
+          <p>Sixty seconds of basics: age, occupation, state, land holding, family members, school or college going children. No documents needed to start.</p>
+        </div>
+        <div class="step reveal">
+          <div class="step-n">2</div>
+          <h3>Get matched instantly</h3>
+          <p>The eligibility engine scores your profile against 20+ schemes across nine categories and shows only the ones you actually qualify for, ranked by fit.</p>
+        </div>
+        <div class="step reveal">
+          <div class="step-n">3</div>
+          <h3>Apply with everything ready</h3>
+          <p>Each match lists the benefit amount, the exact documents required, and how to apply — so the paperwork is never the reason you drop out.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCHEMES -->
+  <section id="schemes" style="background:#eef1f8">
+    <div class="wrap">
+      <div class="reveal">
+        <span class="sec-kicker">The catalogue</span>
+        <h2>Browse the schemes</h2>
+        <p class="sec-lead">Search by name or ministry, or filter by what matters to you. Every entry carries the real benefit value and eligibility rules used by the matching engine.</p>
+      </div>
+      <div class="tools reveal">
+        <div class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="schemeSearch" placeholder="Search by scheme or ministry…" aria-label="Search schemes">
+        </div>
+        <div class="chips" id="chips" role="group" aria-label="Filter by category">
+          <button class="chip active" data-cat="all">All</button>
+          <button class="chip" data-cat="agriculture">Agriculture</button>
+          <button class="chip" data-cat="health">Health</button>
+          <button class="chip" data-cat="housing">Housing</button>
+          <button class="chip" data-cat="business">Business</button>
+          <button class="chip" data-cat="women">Women</button>
+          <button class="chip" data-cat="finance">Finance</button>
+          <button class="chip" data-cat="education">Education</button>
+          <button class="chip" data-cat="senior">Senior care</button>
+        </div>
+      </div>
+      <div class="grid" id="schemeGrid"></div>
+      <p class="no-results" id="noResults">No scheme matches that search — try a different word or pick another category.</p>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <div class="wrap">
+      <div class="reveal">
+        <span class="sec-kicker">Features</span>
+        <h2>More than a directory</h2>
+        <p class="sec-lead">A static list goes stale the day a ministry changes a rule. BenefitBridge keeps working after the search — matching, notifying and tracking.</p>
+      </div>
+      <div class="feat-grid">
+        <div class="feat reveal">
+          <div class="feat-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg></div>
+          <h3>Eligibility matching</h3>
+          <p>Rules encoded per scheme — age bars, income caps, land records, gender or state residency — scored against your profile for a true fit percentage, not a keyword guess.</p>
+        </div>
+        <div class="feat reveal">
+          <div class="feat-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+          <h3>Notify on new schemes</h3>
+          <p>When a ministry publishes a new scheme, the engine re-runs every profile and pushes a notification to the users it fits — you hear about it the day it launches, not a year later.</p>
+        </div>
+        <div class="feat reveal">
+          <div class="feat-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
+          <h3>Searchable catalogue</h3>
+          <p>All 20+ schemes searchable by name, ministry or benefit — with categories from agriculture and health to education, housing and senior care in one place.</p>
+        </div>
+        <div class="feat reveal">
+          <div class="feat-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+          <h3>Apply &amp; track</h3>
+          <p>Submit applications from your match list and follow their status in one dashboard — submitted, under review, approved — with the documents checklist per scheme.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEMO -->
+  <section id="demo">
+    <div class="wrap demo">
+      <div class="reveal">
+        <span class="sec-kicker">Try it yourself</span>
+        <h2>The working demo is one click away</h2>
+        <p class="sec-lead">The full application runs as a live demo: build a profile, get scored matches, browse the catalogue and simulate a ministry publishing a new scheme. Sign in with the demo account below and explore every feature — no signup needed.</p>
+        <div class="hero-ctas" style="margin-top:22px">
+          <a class="btn btn-amber" href="http://localhost:3000" target="_blank" rel="noopener">Open the app</a>
+          <a class="btn btn-ghost" href="#schemes">Browse schemes first</a>
+        </div>
+      </div>
+      <div class="demo-card reveal">
+        <h3>Demo account</h3>
+        <p style="font-size:.85rem;color:var(--muted);margin-bottom:14px">Pre-loaded with a farmer profile in Madhya Pradesh.</p>
+        <div class="cred"><span>Email</span><code>ramesh@test.com</code></div>
+        <div class="cred"><span>Password</span><code>secret123</code></div>
+        <div class="cred"><span>Best match</span><span style="font-weight:700;color:var(--green)">PM-KISAN · 86%</span></div>
+        <p style="font-size:.78rem;color:var(--muted);margin-top:14px">The demo is a prototype and holds sample data only — no real applications are filed.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" style="padding-top:0">
+    <div class="wrap faq">
+      <div class="reveal">
+        <span class="sec-kicker">FAQ</span>
+        <h2>Common questions</h2>
+      </div>
+      <div class="reveal">
+        <details open>
+          <summary>Is BenefitBridge a government website?</summary>
+          <p>No. BenefitBridge is an independent demo application. It catalogues publicly announced schemes to help you discover them, but the authoritative source for any rule or application is always the concerned ministry's official portal, which each scheme page links to.</p>
+        </details>
+        <details>
+          <summary>How current is the scheme information?</summary>
+          <p>The catalogue carries the benefit values and eligibility rules published with each scheme, and the demo includes a "publish new scheme" action that shows how updates propagate to matching users. Always confirm amounts on the official portal before you apply — benefits are revised from time to time.</p>
+        </details>
+        <details>
+          <summary>Do I need documents to see my matches?</summary>
+          <p>No. The profile is a short questionnaire — age, occupation, state, land and family details — and matching runs instantly. Documents such as Aadhaar, land records or a bank passbook only matter at the application step, and each match tells you exactly which ones.</p>
+        </details>
+        <details>
+          <summary>Does it cost anything?</summary>
+          <p>No. The demo is free to explore. Government schemes themselves never charge an application fee through this tool — if anyone asks you for money to "release" a benefit, that is a scam, and you should report it.</p>
+        </details>
+        <details>
+          <summary>What data does the demo store?</summary>
+          <p>Only what you type into the demo profile, kept in the demo's own database. It is sample data for a prototype — do not enter real Aadhaar or bank account numbers in the demo.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="logo" href="#top">
+        <span class="logo-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 20V9l6-5 6 5v11"/><path d="M2 13h4M18 13h4M9 20v-4h6v4"/></svg>
+        </span>
+        BenefitBridge
+      </a>
+      <nav class="foot-links">
+        <a href="#how">How it works</a>
+        <a href="#schemes">Schemes</a>
+        <a href="#features">Features</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </div>
+    <p class="foot-note">BenefitBridge is an independent demo prototype and is not affiliated with, endorsed by, or operated by any government body or ministry. Scheme names, benefit values and eligibility rules are catalogued from public announcements for demonstration; the official ministry portals remain the authoritative source. Never share OTPs, Aadhaar numbers or bank credentials to claim any benefit — genuine schemes never ask for them over phone or email.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Scheme data (mirrors the app's catalogue) ---------- */
+  var CAT_COLORS = {
+    agriculture:"#16a34a", health:"#dc2626", housing:"#2563eb",
+    business:"#7c3aed", women:"#db2777", finance:"#0891b2",
+    education:"#ea580c", senior:"#4f46e5", employment:"#059669"
+  };
+  var SCHEMES = [
+    {name:"PM-KISAN Samman Nidhi", dept:"Ministry of Agriculture & Farmers Welfare", cats:"agriculture,finance",
+     benefit:"₹6,000 per year in three instalments of ₹2,000, paid directly to the bank accounts of landholding farmer families."},
+    {name:"Ayushman Bharat PM-JAY", dept:"Ministry of Health & Family Welfare", cats:"health",
+     benefit:"Up to ₹5,00,000 cashless health cover per family per year at 29,000+ empanelled hospitals."},
+    {name:"PM Awas Yojana – Urban 2.0", dept:"Ministry of Housing & Urban Affairs", cats:"housing,finance",
+     benefit:"Interest subsidy up to ₹1.80 lakh on home loans, or central assistance up to ₹2.50 lakh for eligible EWS households."},
+    {name:"PM Awas Yojana – Gramin", dept:"Ministry of Rural Development", cats:"housing",
+     benefit:"₹1.20 lakh (plains) / ₹1.30 lakh (hilly areas) construction assistance paid in instalments."},
+    {name:"Sukanya Samriddhi Yojana", dept:"Ministry of Finance", cats:"women,finance",
+     benefit:"Around 8.2% p.a. interest, tax deduction under 80C, partial withdrawal for education, maturity after 21 years."},
+    {name:"PM MUDRA Yojana", dept:"Ministry of Finance", cats:"business,finance",
+     benefit:"Collateral-free loans up to ₹20 lakh under the Shishu / Kishore / Tarun categories at bank-linked rates."},
+    {name:"Stand-Up India", dept:"Ministry of Finance", cats:"business,finance",
+     benefit:"Loans from ₹10 lakh to ₹1 crore for SC/ST and women entrepreneurs, with margin money support and handholding."},
+    {name:"PM Ujjwala Yojana", dept:"Ministry of Petroleum & Natural Gas", cats:"women",
+     benefit:"Free LPG connection with the first refill and stove; EMI options for subsequent refills."},
+    {name:"PM Matru Vandana Yojana", dept:"Ministry of Women & Child Development", cats:"women,health",
+     benefit:"₹5,000 in instalments for the first live birth, credited to the mother's Aadhaar-linked account."},
+    {name:"PM Fasal Bima Yojana", dept:"Ministry of Agriculture & Farmers Welfare", cats:"agriculture",
+     benefit:"Full sum-insured crop protection; the farmer pays only a 2% premium, the rest is government subsidised."},
+    {name:"PM-KUSUM Solar Pump", dept:"Ministry of New & Renewable Energy", cats:"agriculture,finance",
+     benefit:"60% subsidy on solar pump cost plus a 30% bank loan — the farmer pays roughly 10% upfront."},
+    {name:"Indira Gandhi National Old Age Pension", dept:"Ministry of Rural Development", cats:"senior,finance",
+     benefit:"₹200 per month (age 60–79) or ₹500 per month (80+), plus state top-ups where applicable."},
+    {name:"PM Shram Yogi Maandhan", dept:"Ministry of Labour & Employment", cats:"senior,finance,employment",
+     benefit:"Guaranteed pension of ₹1,000–₹3,000 per month after 60, with the government co-contributing 50%."},
+    {name:"National Means-cum-Merit Scholarship", dept:"Ministry of Education", cats:"education,finance",
+     benefit:"Monthly scholarship up to ₹4,000 for meritorious students from economically weaker sections."},
+    {name:"PM Internship Scheme", dept:"Ministry of Corporate Affairs", cats:"education,employment",
+     benefit:"Paid internships in India's top companies with a monthly stipend and a one-time grant for top performers."},
+    {name:"PM Vishwakarma", dept:"Ministry of Micro, Small & Medium Enterprises", cats:"business,employment",
+     benefit:"Up to ₹1 lakh interest-free tool-credit, trade toolkit, skill training and a ₹3,000 training stipend."},
+    {name:"PM Yuva Seed Fund", dept:"Ministry of Education", cats:"business,education",
+     benefit:"₹2 lakh seed grant with no equity taken, a 6-month incubation and GST registration reimbursement."},
+    {name:"Post Matric Scholarship for SC Students", dept:"Ministry of Social Justice & Empowerment", cats:"education,finance",
+     benefit:"Full tuition reimbursement plus a maintenance allowance for SC students in post-matric courses."},
+    {name:"Scholarship for Students with Disabilities", dept:"Ministry of Social Justice & Empowerment", cats:"education,health",
+     benefit:"Up to ₹5,000 per month including a book allowance and a disability aid grant."},
+    {name:"PM Disha – Divyang Self-Employment", dept:"Ministry of Social Justice & Empowerment", cats:"business,employment",
+     benefit:"Skill training, a concessional loan and market linkage support for entrepreneurs with disabilities."},
+    {name:"Kalaignar Magalir Urimai Thogai (TN)", dept:"Government of Tamil Nadu", cats:"women,finance",
+     benefit:"₹1,000 per month for eligible women heads of household, credited directly to bank accounts."},
+    {name:"Mukhyamantri Ladli Behna Yojana (MP)", dept:"Government of Madhya Pradesh", cats:"women,finance",
+     benefit:"₹1,250 per month for eligible women in Madhya Pradesh, with annual increments announced by the state."}
+  ];
+
+  /* ---------- Render the grid ---------- */
+  var grid = document.getElementById("schemeGrid");
+  var noResults = document.getElementById("noResults");
+  var activeCat = "all";
+  var query = "";
+
+  function card(s){
+    var tags = s.cats.split(",").map(function(c){
+      return '<span class="tag">'+c.charAt(0).toUpperCase()+c.slice(1)+'</span>';
+    }).join("");
+    var dotColor = CAT_COLORS[s.cats.split(",")[0]] || "#64748b";
+    return '<article class="scheme" data-cats="'+s.cats+'" data-text="'+(s.name+" "+s.dept).toLowerCase()+'">'
+      + '<div class="scheme-top"><h3>'+s.name+'</h3><span class="cat-dot" style="background:'+dotColor+'" aria-hidden="true"></span></div>'
+      + '<p class="dept">'+s.dept+'</p>'
+      + '<p class="benefit">'+s.benefit+'</p>'
+      + '<div class="tags">'+tags+'</div>'
+      + '</article>';
+  }
+  grid.innerHTML = SCHEMES.map(card).join("");
+
+  /* ---------- Search + filter ---------- */
+  var searchInput = document.getElementById("schemeSearch");
+  function apply(){
+    var visible = 0;
+    var items = grid.getElementsByClassName("scheme");
+    for (var i=0;i<items.length;i++){
+      var el = items[i];
+      var okCat = activeCat==="all" || (","+el.getAttribute("data-cats")+",").indexOf(","+activeCat+",")>-1;
+      var okText = !query || el.getAttribute("data-text").indexOf(query)>-1;
+      var show = okCat && okText;
+      el.style.display = show ? "" : "none";
+      if (show) visible++;
+    }
+    noResults.style.display = visible ? "none" : "block";
+  }
+  searchInput.addEventListener("input", function(){
+    query = searchInput.value.trim().toLowerCase();
+    apply();
+  });
+  document.getElementById("chips").addEventListener("click", function(e){
+    var btn = e.target.closest(".chip");
+    if (!btn) return;
+    var chips = this.getElementsByClassName("chip");
+    for (var i=0;i<chips.length;i++) chips[i].classList.remove("active");
+    btn.classList.add("active");
+    activeCat = btn.getAttribute("data-cat");
+    apply();
+  });
+
+  /* ---------- Mobile menu ---------- */
+  var menuBtn = document.getElementById("hamburgerBtn");
+  var mobileMenu = document.getElementById("mobileMenu");
+  menuBtn.addEventListener("click", function(){
+    var open = mobileMenu.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  mobileMenu.addEventListener("click", function(e){
+    if (e.target.tagName === "A"){
+      mobileMenu.classList.remove("open");
+      menuBtn.setAttribute("aria-expanded","false");
+    }
+  });
+
+  /* ---------- Reveal on scroll ---------- */
+  if ("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+      });
+    },{threshold:.12});
+    document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+  } else {
+    document.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("in"); });
+  }
+})();
+</script>
+</body>
+</html>

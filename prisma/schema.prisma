@@ -1,0 +1,142 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String         @id @default(cuid())
+  email          String         @unique
+  phone          String?
+  name           String
+  passwordHash   String
+  role           String         @default("user") // user | admin
+  dateOfBirth    DateTime?
+  gender         String? // male | female | other
+  state          String?
+  district       String?
+  maritalStatus  String? // single | married | widowed | divorced
+  occupation     String? // farmer | student | employee | business-owner | unemployed | senior | self-employed | homemaker | worker | other
+  annualIncome   Int? // INR per year
+  incomeRange    String? // below-1l | 1-2.5l | 2.5-5l | 5-8l | above-8l
+  socialCategory String? // general | obc | sc | st | ews
+  landAcres      Float? // agricultural land owned
+  farmingActivity String? // crop | dairy | fisheries | poultry | horticulture | other
+  hasDisability  Boolean        @default(false)
+  hasDisabilityCertificate Boolean @default(false)
+  disabilityPercentage Int? // 0-100
+  isBpl          Boolean? // holds a BPL card
+  hasRationCard  Boolean?
+  rationCardType String? // apl | bpl | aay | phh
+  minorityCommunity String? // yes | no | prefer-not
+  educationLevel String? // below-primary | primary | middle | matric | intermediate | diploma | graduate | postgraduate
+  isStudying     Boolean?
+  courseName     String?
+  institutionType String? // government | government-aided | private | open-schooling
+  businessType   String? // manufacturing | trading | services | artisan | food | other
+  businessRegistered String? // registered | unregistered | in-process
+  questionnaireCompletedAt DateTime?
+  interests      String? // comma separated: agriculture,health,housing,education,finance,women,employment,senior,business
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  sessions       Session[]
+  applications   Application[]
+  notifications  Notification[]
+  savedSchemes   SavedScheme[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Scheme {
+  id                 String        @id @default(cuid())
+  code               String        @unique
+  name               String
+  department         String
+  description        String
+  benefits           String
+  howToApply         String
+  documents          String // comma separated list
+  categories         String // comma separated: agriculture,health,housing,...
+  minAge             Int?
+  maxAge             Int?
+  genders            String? // comma separated or null for any
+  occupations        String? // comma separated or null for any
+  maxIncome          Int? // annual income ceiling in INR, null = none
+  socialCategories   String? // comma separated or null for any
+  states             String? // comma separated or null = all India
+  minLandAcres       Float?
+  requiresDisability Boolean       @default(false)
+  governmentLevel    String        @default("Central") // Central | State
+  officialWebsite    String?
+  applicationProcess String? // numbered steps, newline separated
+  eligibilityNotes   String? // special conditions / exceptions / AND-OR rules
+  verificationRequired Boolean       @default(false) // selection depends on a govt list/committee
+  lastVerifiedAt     DateTime?
+  isActive           Boolean       @default(true)
+  isNew              Boolean       @default(false)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  applications       Application[]
+  savedBy            SavedScheme[]
+  auditLogs          SchemeAudit[]
+}
+
+model Application {
+  id        String   @id @default(cuid())
+  userId    String
+  schemeId  String
+  status    String   @default("submitted") // submitted | under-review | approved
+  formData  String // JSON of the submitted form
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scheme    Scheme   @relation(fields: [schemeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, schemeId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  schemeId  String?
+  title     String
+  message   String
+  kind      String   @default("match") // match | status
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// "Save scheme for later" bookmarks (Section 6: Save Scheme feature).
+model SavedScheme {
+  id        String   @id @default(cuid())
+  userId    String
+  schemeId  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scheme    Scheme   @relation(fields: [schemeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, schemeId])
+}
+
+// Record of every administrative change to a scheme (Section 10: audit trail).
+model SchemeAudit {
+  id          String   @id @default(cuid())
+  schemeId    String
+  adminEmail  String
+  action      String // create | update | activate | deactivate | verify
+  changes     String // JSON summary of changed fields
+  createdAt   DateTime @default(now())
+  scheme      Scheme   @relation(fields: [schemeId], references: [id], onDelete: Cascade)
+}
